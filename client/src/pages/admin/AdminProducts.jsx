@@ -25,11 +25,22 @@ export default function AdminProducts() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
-    api('/products?limit=50')
-      .then((data) => setProducts(data.items))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+  const load = async () => {
+    try {
+      // The API pages at 50 per request - walk all pages so every product is manageable.
+      const first = await api('/products?limit=50&page=1');
+      let items = first.items;
+      for (let page = 2; page <= first.pages; page++) {
+        const next = await api(`/products?limit=50&page=${page}`);
+        items = items.concat(next.items);
+      }
+      setProducts(items);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     load();
