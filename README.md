@@ -1,6 +1,6 @@
 # ⚡ ThunderCart
 
-A full-stack e-commerce web application: a React storefront backed by an Express REST API and MongoDB. It covers the whole shopping flow - product catalogue, cart, checkout, order tracking - plus an admin console for managing products and orders.
+A full-stack e-commerce web application: a React storefront backed by an Express REST API and PostgreSQL. It covers the whole shopping flow - product catalogue, cart, checkout, order tracking - plus an admin console for managing products and orders.
 
 ## Features
 
@@ -17,9 +17,10 @@ A full-stack e-commerce web application: a React storefront backed by an Express
 | Layer    | Technology                          |
 | -------- | ----------------------------------- |
 | Frontend | React 18, Vite, React Router         |
-| Backend  | Node.js, Express 4, Mongoose         |
-| Database | MongoDB                             |
+| Backend  | Node.js, Express 4                  |
+| Database | PostgreSQL (pg)                     |
 | Auth     | JWT (jsonwebtoken) + bcryptjs        |
+| Hosting  | Vercel + Neon Postgres              |
 
 ## Project structure
 
@@ -50,24 +51,27 @@ thundercart/
 
 ## Getting started
 
-**Prerequisites:** Node.js 18+ and either Docker or a MongoDB connection string.
+**Prerequisites:** Node.js 18+ and either Docker or a PostgreSQL connection string.
 
 ```bash
 npm install
 
-# 1. Start MongoDB (data is stored in ./.data/mongo)
+# 1. Start PostgreSQL (data is stored in ./.data/postgres)
 docker compose up -d
 
-# 2. Create the server environment file
+# 2. Create the tables
+npm run db:init
+
+# 3. Create the server environment file
 #    Windows:
 Copy-Item server/.env.example server/.env
 #    macOS / Linux:
 #    cp server/.env.example server/.env
 
-# 3. Load demo data (products, orders, users)
+# 4. Load demo data (products, orders, users)
 npm run seed
 
-# 4. Run API (http://localhost:5000) and storefront (http://localhost:5173)
+# 5. Run API (http://localhost:5000) and storefront (http://localhost:5173)
 npm run dev
 ```
 
@@ -77,6 +81,8 @@ npm run dev
 | -------- | ------------------------ | ----------- |
 | Admin    | admin@thundercart.dev    | admin123    |
 | Customer | jane@example.com         | password123 |
+
+Want your own accounts? Set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_EMAIL`, `SEED_CUSTOMER_PASSWORD` in `server/.env` (never committed) before running `npm run seed`. New sign-ups are always customers; admin access comes from the seed.
 
 ## Scripts
 
@@ -112,19 +118,20 @@ All endpoints are under `/api`.
 | PATCH  | `/admin/orders/:id/status`  | Admin   | Advance order status                 |
 | GET    | `/admin/users`              | Admin   | List users                           |
 
-## Deployment (Vercel + MongoDB Atlas)
+## Deployment (Vercel + Neon Postgres)
 
-Vercel cannot reach a MongoDB running on your PC, so use a hosted database:
+`vercel.json` builds the React app and serves it statically, while `api/index.js` runs the Express API as a serverless function at `/api/*`. The hosted database is Neon Postgres, provisioned from the Vercel Marketplace (no separate account needed):
 
-1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas) and copy its connection string.
-2. In Vercel, set the environment variables:
-   - `MONGODB_URI` - your Atlas connection string
-   - `JWT_SECRET` - a long random string
-3. Deploy from this folder with `vercel` (or connect the GitHub repo in the Vercel dashboard).
-
-`vercel.json` builds the React app and serves it statically, while `api/[...path].js` runs the Express API as a serverless function at `/api/*`. Seed the hosted database once with:
+1. In your Vercel project, open **Storage / Marketplace** and add **Neon**. It injects `DATABASE_URL` into the project.
+2. Set `JWT_SECRET` to a long random string in the project's environment variables.
+3. Deploy with `vercel --prod` (or connect the GitHub repo and it deploys on every push).
+4. Create the tables and load demo data against the hosted database:
 
 ```bash
-$env:MONGODB_URI = "mongodb+srv://..."   # PowerShell
+vercel env pull .env.production.local --environment production
+# PowerShell - load DATABASE_URL from the file, then:
+npm run db:init
 npm run seed
 ```
+
+The live storefront is then available at your Vercel production URL.

@@ -5,3 +5,7 @@ dist/
 .DS_Store
 .data/
 .vercel
+
+.vercel
+.env*
+!.env.example

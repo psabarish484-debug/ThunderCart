@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
+import compression from 'compression';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import orderRoutes from './routes/order.routes.js';
@@ -14,6 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp({ serveClient = false } = {}) {
   const app = express();
+  app.use(compression());
   app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
   app.use(express.json());
   app.use(morgan('dev'));

@@ -1,4 +1,4 @@
-import User from '../models/User.js';
+import { query } from '../db/index.js';
 import { verifyToken } from '../utils/token.js';
 
 export async function protect(req, res, next) {
@@ -8,10 +8,20 @@ export async function protect(req, res, next) {
     if (!token) return res.status(401).json({ message: 'Not authenticated' });
 
     const payload = verifyToken(token);
-    const user = await User.findById(payload.id);
-    if (!user) return res.status(401).json({ message: 'User no longer exists' });
+    const { rows } = await query(
+      'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
+      [Number(payload.id)]
+    );
+    const row = rows[0];
+    if (!row) return res.status(401).json({ message: 'User no longer exists' });
 
-    req.user = user;
+    req.user = {
+      _id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      createdAt: row.created_at
+    };
     next();
   } catch {
     res.status(401).json({ message: 'Invalid or expired token' });

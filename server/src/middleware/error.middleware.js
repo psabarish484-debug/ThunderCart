@@ -7,20 +7,21 @@ export function errorHandler(err, req, res, next) {
   let status = err.status || 500;
   let message = err.message || 'Internal server error';
 
-  if (err.name === 'ValidationError') {
-    status = 400;
-    message = Object.values(err.errors)
-      .map((e) => e.message)
-      .join(', ');
-  }
-  if (err.name === 'CastError') {
-    status = 404;
-    message = 'Resource not found';
-  }
-  if (err.code === 11000) {
+  // PostgreSQL error codes
+  if (err.code === '23505') {
     status = 409;
-    message = `Duplicate value for: ${Object.keys(err.keyValue || {}).join(', ')}`;
+    message = 'That value already exists (duplicate)';
+  } else if (err.code === '23503') {
+    status = 400;
+    message = 'A related record does not exist';
+  } else if (err.code === '23514') {
+    status = 400;
+    message = 'A value violates a database constraint';
+  } else if (err.code === '22P02') {
+    status = 400;
+    message = 'Invalid identifier or value';
   }
+
   if (err.name === 'JsonWebTokenError') {
     status = 401;
     message = 'Invalid token';

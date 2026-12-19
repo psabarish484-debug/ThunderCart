@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -11,14 +12,24 @@ import Register from './pages/Register.jsx';
 import Orders from './pages/Orders.jsx';
 import OrderDetail from './pages/OrderDetail.jsx';
 import NotFound from './pages/NotFound.jsx';
-import AdminLayout from './pages/admin/AdminLayout.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import AdminProducts from './pages/admin/AdminProducts.jsx';
-import AdminOrders from './pages/admin/AdminOrders.jsx';
+
+// Admin screens are only loaded for admins - keeps the storefront bundle small.
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts.jsx'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="page-loading">
+          <span className="spinner" aria-hidden="true" />
+          Loading…
+        </div>
+      }
+    >
+      <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
@@ -67,6 +78,7 @@ export default function App() {
 
         <Route path="*" element={<NotFound />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

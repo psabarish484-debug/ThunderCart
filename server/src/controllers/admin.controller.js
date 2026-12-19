@@ -1,82 +1,80 @@
-import Order from '../models/Order.js';
-import Product from '../models/Product.js';
-import User from '../models/User.js';
+import { query, withTransaction } from '../db/index.js';
+import { attachDetails, mapOrder, ORDER_SELECT, releaseStock, STATUS_FLOW } from '../services/orders.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { httpError } from '../utils/httpError.js';
 
-const STATUS_FLOW = {
-  pending: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  shipped: ['delivered'],
-  delivered: [],
-  cancelled: []
-};
-
 export const getStats = asyncHandler(async (req, res) => {
-  const [users, products, orders, revenueAgg, byStatus, recentOrders, lowStock] = await Promise.all([
-    User.countDocuments(),
-    Product.countDocuments(),
-    Order.countDocuments(),
-    Order.aggregate([
-      { $match: { status: { $ne: 'cancelled' } } },
-      { $group: { _id: null, revenue: { $sum: '$total' } } },
-      { $project: { revenue: { $round: ['$revenue', 2] } } }
-    ]),
-    Order.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
-    Order.find().sort({ createdAt: -1 }).limit(5).populate('user', 'name email'),
-    Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(5).select('name stock')
+  const [users, products, orders, revenue, byStatus, recent, lowStock] = await Promise.all([
+    query('SELECT COUNT(*)::int AS n FROM users'),
+    query('SELECT COUNT(*)::int AS n FROM products'),
+    query('SELECT COUNT(*)::int AS n FROM orders'),
+    query("SELECT COALESCE(SUM(total), 0)::float8 AS revenue FROM orders WHERE status <> 'cancelled'"),
+    query('SELECT status, COUNT(*)::int AS count FROM orders GROUP BY status'),
+    query(`${ORDER_SELECT} ORDER BY o.created_at DESC LIMIT 5`),
+    query('SELECT id AS _id, name, stock FROM products WHERE stock <= 5 ORDER BY stock ASC, name ASC LIMIT 5')
   ]);
 
   res.json({
-    users,
-    products,
-    orders,
-    revenue: revenueAgg[0]?.revenue || 0,
-    byStatus: Object.fromEntries(byStatus.map((entry) => [entry._id, entry.count])),
-    recentOrders,
-    lowStock
+    users: users.rows[0].n,
+    products: products.rows[0].n,
+    orders: orders.rows[0].n,
+    revenue: revenue.rows[0].revenue,
+    byStatus: Object.fromEntries(byStatus.rows.map((row) => [row.status, row.count])),
+    recentOrders: await attachDetails(recent.rows.map(mapOrder)),
+    lowStock: lowStock.rows
   });
 });
 
 export const listOrders = asyncHandler(async (req, res) => {
   const { status } = req.query;
-  const filter = {};
-  if (status && status !== 'all') filter.status = status;
-
-  const orders = await Order.find(filter)
-    .sort({ createdAt: -1 })
-    .populate('user', 'name email');
-  res.json(orders);
+  const params = [];
+  let whereSql = '';
+  if (status && status !== 'all') {
+    params.push(status);
+    whereSql = 'WHERE o.status = $1';
+  }
+  const { rows } = await query(`${ORDER_SELECT} ${whereSql} ORDER BY o.created_at DESC`, params);
+  res.json(await attachDetails(rows.map(mapOrder)));
 });
 
 export const updateOrderStatus = asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) throw httpError(404, 'Order not found');
   const { status, note = '' } = req.body || {};
-  const order = await Order.findById(req.params.id);
-  if (!order) throw httpError(404, 'Order not found');
 
-  const allowed = STATUS_FLOW[order.status] || [];
-  if (!allowed.includes(status)) {
-    throw httpError(
-      400,
-      `Cannot change status from "${order.status}" to "${status}". Allowed: ${allowed.join(', ') || 'none'}`
+  const updatedRow = await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT id, status FROM orders WHERE id = $1 FOR UPDATE', [id]);
+    const order = rows[0];
+    if (!order) throw httpError(404, 'Order not found');
+
+    const allowed = STATUS_FLOW[order.status] || [];
+    if (!allowed.includes(status)) {
+      throw httpError(
+        400,
+        `Cannot change status from "${order.status}" to "${status}". Allowed: ${allowed.join(', ') || 'none'}`
+      );
+    }
+
+    await client.query('UPDATE orders SET status = $1, updated_at = now() WHERE id = $2', [status, id]);
+    await client.query(
+      'INSERT INTO order_status_history (order_id, status, note) VALUES ($1, $2, $3)',
+      [id, status, note || 'Updated by admin']
     );
-  }
 
-  order.status = status;
-  order.statusHistory.push({ status, note: note || `Updated by admin` });
+    // Cancelling an order releases its reserved stock.
+    if (status === 'cancelled') await releaseStock(client, id);
 
-  // Cancelling an order releases its reserved stock.
-  if (status === 'cancelled') {
-    await Promise.all(
-      order.items.map((item) => Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } }))
-    );
-  }
+    const { rows: refreshed } = await client.query(`${ORDER_SELECT} WHERE o.id = $1`, [id]);
+    return refreshed[0];
+  });
 
-  await order.save();
+  const [order] = await attachDetails([mapOrder(updatedRow)]);
   res.json(order);
 });
 
 export const listUsers = asyncHandler(async (req, res) => {
-  const users = await User.find().sort({ createdAt: -1 });
-  res.json(users);
+  const { rows } = await query(
+    'SELECT id AS _id, name, email, role, created_at AS "createdAt" FROM users ORDER BY created_at DESC'
+  );
+  res.json(rows);
 });
