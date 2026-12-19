@@ -127,3 +127,20 @@ export const deleteProduct = asyncHandler(async (req, res) => {
   if (!rows[0]) throw httpError(404, 'Product not found');
   res.json({ message: 'Product deleted', _id: rows[0].id });
 });
+
+export const restockProduct = asyncHandler(async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) throw httpError(404, 'Product not found');
+
+  const amount = Number(req.body?.amount);
+  if (!Number.isInteger(amount) || amount < 1) {
+    throw httpError(400, 'Amount must be a positive whole number');
+  }
+
+  const { rows } = await query(
+    `UPDATE products SET stock = stock + $1, updated_at = now() WHERE id = $2 RETURNING ${PRODUCT_COLUMNS}`,
+    [amount, id]
+  );
+  if (!rows[0]) throw httpError(404, 'Product not found');
+  res.json(rows[0]);
+});

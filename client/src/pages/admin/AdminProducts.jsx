@@ -104,6 +104,27 @@ export default function AdminProducts() {
     }
   };
 
+  const restock = async (product) => {
+    const input = window.prompt(`How many units to add to "${product.name}"?`, '10');
+    if (input === null) return;
+    const amount = Number.parseInt(input, 10);
+    if (!Number.isInteger(amount) || amount < 1) {
+      setError('Enter a positive whole number of units');
+      return;
+    }
+    setError('');
+    try {
+      const updated = await api(`/products/${product._id}/stock`, {
+        method: 'POST',
+        token,
+        body: { amount }
+      });
+      setProducts((prev) => prev.map((entry) => (entry._id === product._id ? updated : entry)));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div className="stack">
       <div className="page-head">
@@ -196,9 +217,18 @@ export default function AdminProducts() {
                   <td>{product.category}</td>
                   <td>{money(product.price)}</td>
                   <td>
-                    <span className={`pill ${product.stock === 0 ? 'status-cancelled' : product.stock <= 5 ? 'status-pending' : 'status-delivered'}`}>
-                      {product.stock}
-                    </span>
+                    <div className="stock-cell">
+                      <span className={`pill ${product.stock === 0 ? 'status-cancelled' : product.stock <= 5 ? 'status-pending' : 'status-delivered'}`}>
+                        {product.stock}
+                      </span>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => restock(product)}
+                        title={`Add stock to ${product.name}`}
+                      >
+                        + Stock
+                      </button>
+                    </div>
                   </td>
                   <td className="align-right">
                     <div className="row-actions">
