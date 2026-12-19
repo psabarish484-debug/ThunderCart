@@ -79,10 +79,9 @@ npm run dev
 
 | Role     | Email                    | Password    |
 | -------- | ------------------------ | ----------- |
-| Admin    | admin@thundercart.dev    | admin123    |
 | Customer | jane@example.com         | password123 |
 
-Want your own accounts? Set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_EMAIL`, `SEED_CUSTOMER_PASSWORD` in `server/.env` (never committed) before running `npm run seed`. New sign-ups are always customers; admin access comes from the seed.
+Admin access is created by the seed script only. Set `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `server/.env` (never committed) to choose your own admin credentials before running `npm run seed`. Want different customer accounts too? Use `SEED_CUSTOMER_EMAIL` / `SEED_CUSTOMER_PASSWORD`. New sign-ups are always customers.
 
 ## Scripts
 

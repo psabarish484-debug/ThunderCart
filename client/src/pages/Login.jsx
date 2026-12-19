@@ -65,20 +65,13 @@ export default function Login() {
         </p>
 
         <div className="demo-box">
-          <p className="demo-title">Demo accounts</p>
+          <p className="demo-title">Demo account</p>
           <button
             type="button"
             className="demo-fill"
             onClick={() => setForm({ email: 'jane@example.com', password: 'password123' })}
           >
             Customer · jane@example.com
-          </button>
-          <button
-            type="button"
-            className="demo-fill"
-            onClick={() => setForm({ email: 'admin@thundercart.dev', password: 'admin123' })}
-          >
-            Admin · admin@thundercart.dev
           </button>
         </div>
       </form>
