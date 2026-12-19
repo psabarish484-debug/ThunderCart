@@ -134,3 +134,7 @@ npm run seed
 ```
 
 The live storefront is then available at your Vercel production URL.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "ThunderCart - a full-stack e-commerce app (React + Express + MongoDB)",
   "workspaces": [
     "server",
