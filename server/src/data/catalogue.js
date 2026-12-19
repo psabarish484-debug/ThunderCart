@@ -1,6 +1,18 @@
 // The ThunderCart catalogue: 500 products from the store owner's product list.
 // Categories are assigned by contiguous ranges that follow the source list order.
 
+export const slugify = (value) =>
+  value
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
+// Every product gets its own artwork file: /images/catalog/<index>-<slug>.svg
+export const productImagePath = (name, position) =>
+  `/images/catalog/${String(position).padStart(3, '0')}-${slugify(name)}.svg`;
+
 export const CATALOGUE_NAMES = [
   '5G Smartphone (128GB)',
   '5G Smartphone (256GB)',
@@ -506,68 +518,47 @@ export const CATALOGUE_NAMES = [
 
 // Position ranges (1-based, inclusive) -> category + image group
 export const CATEGORY_RANGES = [
-  { from: 1, to: 8, category: 'Phones', image: 'phone' },
-  { from: 9, to: 22, category: 'Phone Accessories', image: 'phone' },
-  { from: 23, to: 35, category: 'Charging & Power', image: 'phone' },
-  { from: 36, to: 40, category: 'Phone Accessories', image: 'phone' },
-  { from: 41, to: 49, category: 'Computers & Laptops', image: 'computer' },
-  { from: 50, to: 55, category: 'Monitors', image: 'computer' },
-  { from: 56, to: 69, category: 'Computer Peripherals', image: 'computer' },
-  { from: 70, to: 90, category: 'Computer Accessories', image: 'computer' },
-  { from: 91, to: 105, category: 'Storage & Drives', image: 'pc-parts' },
-  { from: 106, to: 130, category: 'PC Components', image: 'pc-parts' },
-  { from: 131, to: 152, category: 'Audio', image: 'audio' },
-  { from: 153, to: 163, category: 'Wearables', image: 'wearable' },
-  { from: 164, to: 169, category: 'Audio', image: 'audio' },
-  { from: 170, to: 170, category: 'Home & Living', image: 'home' },
-  { from: 171, to: 188, category: 'Photography', image: 'camera' },
-  { from: 189, to: 194, category: 'Tablets & E-Readers', image: 'computer' },
-  { from: 195, to: 201, category: 'TV & Projectors', image: 'entertainment' },
-  { from: 202, to: 210, category: 'Gaming', image: 'entertainment' },
-  { from: 211, to: 216, category: 'Networking', image: 'network' },
-  { from: 217, to: 236, category: 'Smart Home', image: 'smart-home' },
-  { from: 237, to: 240, category: 'Car Accessories', image: 'car' },
-  { from: 241, to: 250, category: 'Tools & Office', image: 'tools' },
-  { from: 251, to: 290, category: 'Kitchen & Dining', image: 'kitchen' },
-  { from: 291, to: 318, category: 'Clothing', image: 'fashion' },
-  { from: 319, to: 328, category: 'Footwear', image: 'fashion' },
-  { from: 329, to: 330, category: 'Clothing', image: 'fashion' },
-  { from: 331, to: 340, category: 'Fashion Accessories', image: 'fashion' },
-  { from: 341, to: 365, category: 'Bags & Travel', image: 'bags' },
-  { from: 366, to: 375, category: 'Furniture', image: 'home' },
-  { from: 376, to: 387, category: 'Home Decor', image: 'home' },
-  { from: 388, to: 405, category: 'Home & Living', image: 'home' },
-  { from: 406, to: 420, category: 'Personal Care', image: 'beauty' },
-  { from: 421, to: 435, category: 'Beauty & Grooming', image: 'beauty' },
-  { from: 436, to: 455, category: 'Fitness & Sports', image: 'fitness' },
-  { from: 456, to: 465, category: 'Outdoor & Adventure', image: 'fitness' },
-  { from: 466, to: 482, category: 'Stationery & Office', image: 'tools' },
-  { from: 483, to: 490, category: 'Toys & Games', image: 'entertainment' },
-  { from: 491, to: 494, category: 'Pet Supplies', image: 'home' },
-  { from: 495, to: 498, category: 'Garden & Plants', image: 'home' },
-  { from: 499, to: 500, category: 'Home & Living', image: 'home' }
+  { from: 1, to: 8, category: 'Phones' },
+  { from: 9, to: 22, category: 'Phone Accessories' },
+  { from: 23, to: 35, category: 'Charging & Power' },
+  { from: 36, to: 40, category: 'Phone Accessories' },
+  { from: 41, to: 49, category: 'Computers & Laptops' },
+  { from: 50, to: 55, category: 'Monitors' },
+  { from: 56, to: 69, category: 'Computer Peripherals' },
+  { from: 70, to: 90, category: 'Computer Accessories' },
+  { from: 91, to: 105, category: 'Storage & Drives' },
+  { from: 106, to: 130, category: 'PC Components' },
+  { from: 131, to: 152, category: 'Audio' },
+  { from: 153, to: 163, category: 'Wearables' },
+  { from: 164, to: 169, category: 'Audio' },
+  { from: 170, to: 170, category: 'Home & Living' },
+  { from: 171, to: 188, category: 'Photography' },
+  { from: 189, to: 194, category: 'Tablets & E-Readers' },
+  { from: 195, to: 201, category: 'TV & Projectors' },
+  { from: 202, to: 210, category: 'Gaming' },
+  { from: 211, to: 216, category: 'Networking' },
+  { from: 217, to: 236, category: 'Smart Home' },
+  { from: 237, to: 240, category: 'Car Accessories' },
+  { from: 241, to: 250, category: 'Tools & Office' },
+  { from: 251, to: 290, category: 'Kitchen & Dining' },
+  { from: 291, to: 318, category: 'Clothing' },
+  { from: 319, to: 328, category: 'Footwear' },
+  { from: 329, to: 330, category: 'Clothing' },
+  { from: 331, to: 340, category: 'Fashion Accessories' },
+  { from: 341, to: 365, category: 'Bags & Travel' },
+  { from: 366, to: 375, category: 'Furniture' },
+  { from: 376, to: 387, category: 'Home Decor' },
+  { from: 388, to: 405, category: 'Home & Living' },
+  { from: 406, to: 420, category: 'Personal Care' },
+  { from: 421, to: 435, category: 'Beauty & Grooming' },
+  { from: 436, to: 455, category: 'Fitness & Sports' },
+  { from: 456, to: 465, category: 'Outdoor & Adventure' },
+  { from: 466, to: 482, category: 'Stationery & Office' },
+  { from: 483, to: 490, category: 'Toys & Games' },
+  { from: 491, to: 494, category: 'Pet Supplies' },
+  { from: 495, to: 498, category: 'Garden & Plants' },
+  { from: 499, to: 500, category: 'Home & Living' }
 ];
-
-// One generated image per group; individual products can override it.
-export const IMAGE_GROUPS = {
-  phone: '/images/categories/phone.svg',
-  computer: '/images/monitor.svg',
-  'pc-parts': '/images/categories/pc-parts.svg',
-  audio: '/images/products/headphones.jpg',
-  wearable: '/images/products/watch.jpg',
-  camera: '/images/camera.svg',
-  entertainment: '/images/controller.svg',
-  network: '/images/categories/network.svg',
-  'smart-home': '/images/categories/smart-home.svg',
-  car: '/images/categories/car.svg',
-  tools: '/images/categories/tools.svg',
-  kitchen: '/images/kettle.svg',
-  fashion: '/images/products/shoes.jpg',
-  bags: '/images/backpack.svg',
-  home: '/images/chair.svg',
-  beauty: '/images/categories/beauty.svg',
-  fitness: '/images/mat.svg'
-};
 
 // Real product photos that came with the store, matched to exact products.
 const PRODUCT_IMAGE_OVERRIDES = {
@@ -658,6 +649,44 @@ const hash = (value) =>
 
 const round2 = (value) => Math.round(value * 100) / 100;
 
+// Price tier hint: 0 = cheap accessory, 2 = big-ticket item. The keyword that
+// appears last in the product name wins ("Laptop Cooling Pad" is a pad, not a laptop).
+const KEYWORD_TIERS = [
+  ['budget', 0], ['protector', 0], ['cable', 0], ['case', 0], ['pouch', 0], ['cloth', 0],
+  ['socks', 0], ['sticky', 0], [' pen', 0], ['marker', 0], ['highlighter', 0], ['lip balm', 0],
+  ['ear tips', 0], ['strap', 0], ['hangers', 0], ['mat', 0], ['bottle', 0], ['mug', 0], ['bowl', 0],
+  ['leash', 0], ['wand', 0], ['soil', 0], ['trowel', 0], ['watering', 0], ['flip-flops', 0],
+  ['sandals', 0], ['ring holder', 0], ['pop-socket', 0], ['plug', 0], ['bulb', 0], ['strip lights', 0],
+  ['tape', 0], ['folder', 0], ['scissors', 0], ['stapler', 0], ['notebook', 0], ['journal', 0],
+  ['cards', 0], ['puzzle', 0], ['wrist rest', 0], ['desk mat', 0], ['adapter', 0], ['filter', 0],
+  ['mount', 0], ['stand', 0], ['hub', 0], ['flash drive', 0], ['microsd', 0], ['sd card', 0],
+  ['card reader', 0], ['thermal paste', 0], ['case fan', 0], ['cooling pad', 0], ['ear cushions', 0],
+  ['pop filter', 0], ['boom arm', 0], ['dustbin', 0], ['cap', 0], ['beanie', 0], ['belt', 0],
+  ['scarf', 0], ['tie ', 0], ['wallet', 0], ['card holder', 0], ['gloves', 0], ['shaker', 0],
+  ['towel', 0], ['bag', 0], ['backpack', 0], ['umbrella', 0], ['keypad', 0],
+  ['enclosure', 0], ['glass set', 0], ['containers', 1], ['gas stove', 1],
+  ['laptop', 2], ['smartphone', 2], ['camera', 2], ['monitor', 2], [' tv', 2], ['projector', 2],
+  ['drone', 2], ['graphics card', 2], ['gpu', 2], ['cpu', 2], ['vacuum', 2], ['espresso', 2],
+  ['desk', 2], ['chair', 2], ['suitcase', 2], ['dumbbell', 2], ['kettlebell', 2], ['tent', 2],
+  ['tablet', 2], ['console', 2], [' vr', 2], ['air fryer', 2], ['microwave', 2], ['oven', 2],
+  ['mixer grinder', 2], ['soundbar', 2], ['speaker', 2], ['headphones', 2], ['smartwatch', 2],
+  ['router', 2], [' ups', 2], ['nas', 2], ['ssd', 2], ['turntable', 2], ['door lock', 2]
+];
+
+const priceTier = (name) => {
+  const lower = name.toLowerCase();
+  let tier = 1;
+  let lastIndex = -1;
+  for (const [keyword, value] of KEYWORD_TIERS) {
+    const index = lower.lastIndexOf(keyword);
+    if (index > lastIndex) {
+      lastIndex = index;
+      tier = value;
+    }
+  }
+  return tier;
+};
+
 export function buildCatalogue() {
   if (CATALOGUE_NAMES.length !== 500) {
     throw new Error(`Catalogue should have 500 products, found ${CATALOGUE_NAMES.length}`);
@@ -671,12 +700,18 @@ export function buildCatalogue() {
     const [min, max] = PRICE_RANGES[range.category] || [9, 99];
     const seed = hash(name);
 
+    let t = (seed % 1000) / 1000;
+    const tier = priceTier(name);
+    if (tier === 2) t = 0.6 + 0.4 * t;
+    else if (tier === 0) t = 0.08 * t;
+    else t = 0.15 + 0.7 * t;
+
     return {
       name,
       description: `${CATEGORY_BLURBS[range.category] || 'A quality pick from the ThunderCart catalogue.'} Every unit is inspected before it ships.`,
-      price: round2(min + ((seed % 1000) / 1000) * (max - min)),
+      price: round2(min + t * (max - min)),
       category: range.category,
-      image: PRODUCT_IMAGE_OVERRIDES[name] || IMAGE_GROUPS[range.image],
+      image: PRODUCT_IMAGE_OVERRIDES[name] || productImagePath(name, position),
       stock: 5 + (seed % 50),
       featured: index % 41 === 0
     };

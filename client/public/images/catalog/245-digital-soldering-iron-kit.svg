@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Digital Soldering Iron Kit">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(68 72% 56%)"/>
+      <stop offset="0.55" stop-color="hsl(126 70% 44%)"/>
+      <stop offset="1" stop-color="hsl(268 62% 34%)"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.25" cy="0.18" r="0.9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0f172a" flood-opacity="0.38"/>
+    </filter>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="508" cy="136" r="184" fill="#ffffff" opacity="0.09"/>
+  <circle cx="507" cy="488" r="217" fill="#ffffff" opacity="0.07"/>
+  <circle cx="292" cy="492" r="130" fill="#0f172a" opacity="0.08"/>
+  <ellipse cx="400" cy="498" rx="180" ry="38" fill="#0f172a" opacity="0.32" filter="url(#blur)"/>
+  <g transform="rotate(-4 400 340)" filter="url(#soft)">
+    <text x="400" y="412" font-family="'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" font-size="210" text-anchor="middle">🔧</text>
+  </g>
+  <rect width="800" height="600" fill="url(#glow)"/>
+</svg>
